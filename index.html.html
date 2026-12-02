@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="it" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ICU Calc Pro" />
+  <title>ICU Calc Pro — Calcolatore Terapia Intensiva</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            icu: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Nasconde scrollbar orizzontale mantendo lo scroll fluido sulle schede */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Rimozione freccette input numerici per pulizia mobile */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Effetto tap nativo */
+    .tap-highlight {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Safe area padding per iPhone con notch/Dynamic Island */
+    .pt-safe {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 tap-highlight select-none">
+
+  <!-- HEADER FISSO -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 pt-safe shadow-sm">
+    <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- Logo e Titolo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white shadow-md shadow-sky-500/20 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-base tracking-tight leading-none text-slate-900 dark:text-white">ICU Calc Pro</h1>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300">v2.2</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Terapia Intensiva &amp; Anestesia</p>
+        </div>
+      </div>
+
+      <!-- Azioni Rapide Header -->
+      <div class="flex items-center gap-1.5">
+        <!-- Pulsante Installa PWA -->
+        <button id="btnInstallModal" type="button" title="Installa App sul telefono"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+        </button>
+
+        <!-- Toggle Tema Scuro/Chiaro -->
+        <button id="btnThemeToggle" type="button" title="Cambia tema"
+          class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <!-- Pulsante Reset -->
+        <button id="btnReset" type="button"
+          class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA DI NAVIGAZIONE SCORREVOLE A 7 SCHEDE -->
+    <nav id="tabNav" class="max-w-2xl mx-auto px-2 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button data-tab="sodio" class="tab-btn active px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all">
+        <span>🧪</span> 1. Sodio
+      </button>
+      <button data-tab="ventilazione" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all">
+        <span>🫁</span> 2. Ventilazione
+      </button>
+      <button data-tab="emodinamica" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all">
+        <span>❤️</span> 3. Emodinamica
+      </button>
+      <button data-tab="ustioni" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all">
+        <span>🔥</span> 4. Ustioni
+      </button>
+      <button data-tab="clcrea" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all">
+        <span>💧</span> 5. ClCrea
+      </button>
+      <button data-tab="oppioidi" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all">
+        <span>💊</span> 6. Oppioidi
+      </button>
+      <button data-tab="nutrizione" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all">
+        <span>🥗</span> 7. Nutrizione
+      </button>
+    </nav>
+  </header>
+
+  <!-- CONTENITORE PRINCIPALE -->
+  <main class="max-w-2xl mx-auto px-3 pt-3 pb-28 space-y-4">
+
+    <!-- =================================================================== -->
+    <!-- 1. SCHEDA SODIO                                                     -->
+    <!-- =================================================================== -->
+    <section id="tab-sodio" class="tab-panel space-y-4">
+      <!-- Sezione A: Correzione Ipernatriemia (Adrogue-Madias & Deficit Idrico) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Adrogue-Madias &amp; Deficit Idrico</span>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Correzione Ipernatriemia</h2>
+          </div>
+          <span id="na_safety_badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            Sicuro
+          </span>
+        </div>
+
+        <!-- Profilo TBW Selettore Rapido -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Profilo Acqua Corporea Totale (TBW)</label>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-tbw-factor="0.6" class="tbw-preset-btn active-preset py-2 px-1 rounded-xl border text-center transition">
+              <div class="text-xs font-bold">Uomo</div>
+              <div class="text-[10px] opacity-80">0.60 × kg</div>
+            </button>
+            <button type="button" data-tbw-factor="0.5" class="tbw-preset-btn py-2 px-1 rounded-xl border text-center transition">
+              <div class="text-xs font-bold">Donna</div>
+              <div class="text-[10px] opacity-80">0.50 × kg</div>
+            </button>
+            <button type="button" data-tbw-factor="0.5" class="tbw-preset-btn py-2 px-1 rounded-xl border text-center transition">
+              <div class="text-xs font-bold">Anz. M</div>
+              <div class="text-[10px] opacity-80">0.50 × kg</div>
+            </button>
+            <button type="button" data-tbw-factor="0.45" class="tbw-preset-btn py-2 px-1 rounded-xl border text-center transition">
+              <div class="text-xs font-bold">Anz. F</div>
+              <div class="text-[10px] opacity-80">0.45 × kg</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid Input Peso & TBW -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="na_peso" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Peso (kg)</label>
+            <input id="na_peso" type="number" inputmode="decimal" step="0.5" value="120"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="na_tbw" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">TBW Stimata (L) <span class="text-[10px] text-sky-500">(editabile)</span></label>
+            <input id="na_tbw" type="number" inputmode="decimal" step="0.1" value="72"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <!-- Grid Input Sodiemia Attuale & Target -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="na_attuale" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Na⁺ Attuale (mEq/L)</label>
+            <input id="na_attuale" type="number" inputmode="decimal" step="0.5" value="154"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="na_target" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Na⁺ Target (mEq/L)</label>
+            <input id="na_target" type="number" inputmode="decimal" step="0.5" value="145"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <!-- Na nella soluzione infusa con bottoni rapidi -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="na_soluzione" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Na⁺ nella Soluzione (mEq/L)</label>
+            <span class="text-[11px] text-slate-400">Selettore rapido</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-na-sol="0" class="na-sol-btn active-preset py-1.5 px-1 rounded-xl border text-center transition">
+              <div class="text-[11px] font-bold">Gluc / H₂O</div>
+              <div class="text-[10px] font-mono">0 mEq/L</div>
+            </button>
+            <button type="button" data-na-sol="77" class="na-sol-btn py-1.5 px-1 rounded-xl border text-center transition">
+              <div class="text-[11px] font-bold">NaCl 0.45%</div>
+              <div class="text-[10px] font-mono">77 mEq/L</div>
+            </button>
+            <button type="button" data-na-sol="130" class="na-sol-btn py-1.5 px-1 rounded-xl border text-center transition">
+              <div class="text-[11px] font-bold">Ringer</div>
+              <div class="text-[10px] font-mono">130 mEq/L</div>
+            </button>
+            <button type="button" data-na-sol="154" class="na-sol-btn py-1.5 px-1 rounded-xl border text-center transition">
+              <div class="text-[11px] font-bold">Fisio 0.9%</div>
+              <div class="text-[10px] font-mono">154 mEq/L</div>
+            </button>
+          </div>
+          <input id="na_soluzione" type="number" inputmode="decimal" step="1" value="0"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <!-- Alert Clinico Dinamico -->
+        <div id="na_alert_box" class="hidden p-3 rounded-xl border text-xs font-medium flex items-start gap-2.5">
+          <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div id="na_alert_text"></div>
+        </div>
+
+        <!-- Risultati Principali Sodio -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Deficit Idrico</div>
+            <div class="font-mono text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+              <span id="res_na_deficit">4.47</span> <span class="text-xs font-sans font-semibold text-slate-500">L</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Δ Na⁺ con 1 L infuso</div>
+            <div class="font-mono text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">
+              <span id="res_na_delta1l">-2.11</span> <span class="text-xs font-sans font-semibold text-slate-500">mEq/L</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800">
+            <div class="text-[11px] font-bold text-sky-700 dark:text-sky-300">Velocità (calo 0.5/h)</div>
+            <div class="font-mono text-xl font-extrabold text-sky-700 dark:text-sky-300 mt-0.5">
+              <span id="res_na_rate">237</span> <span class="text-xs font-sans font-semibold">ml/h</span>
+            </div>
+            <div class="text-[10px] text-sky-600/80 dark:text-sky-400/80 mt-0.5">Target ≤ 8-10 mEq/24h</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sezione B: Correzione Sodio per Glicemia -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Formula di Hillier (Fattore 2.4)</span>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Correzione Sodio per Glicemia</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="na_glic_na" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Na⁺ Misurato (mEq/L)</label>
+            <input id="na_glic_na" type="number" inputmode="decimal" step="0.5" value="154"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="na_glic_glu" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Glicemia (mg/dl)</label>
+            <input id="na_glic_glu" type="number" inputmode="decimal" step="5" value="400"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/80 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-indigo-900 dark:text-indigo-200">Sodio Corretto (Hillier)</div>
+            <div class="text-[11px] text-indigo-700/80 dark:text-indigo-400">Na + 2.4 × ((Glucosio - 100) / 100)</div>
+          </div>
+          <div class="font-mono text-2xl font-extrabold text-indigo-700 dark:text-indigo-300">
+            <span id="res_na_corretto">161.2</span> <span class="text-xs font-sans font-semibold">mmol/L</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sezione C: Conversione NaCl g <-> mEq -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Peso Molecolare NaCl = 58.44 g/mol</span>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Conversione NaCl (g ↔ mEq)</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <label for="nacl_g_in" class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Grammi NaCl (g)</label>
+            <input id="nacl_g_in" type="number" inputmode="decimal" step="0.1" value="0.5"
+              class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <div class="pt-1 border-t border-slate-200 dark:border-slate-700 flex items-baseline justify-between">
+              <span class="text-[11px] text-slate-500">Equivale a:</span>
+              <span class="font-mono text-base font-extrabold text-teal-600 dark:text-teal-400"><span id="res_nacl_meq">8.56</span> mEq</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <label for="nacl_meq_in" class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Milliequivalenti (mEq)</label>
+            <input id="nacl_meq_in" type="number" inputmode="decimal" step="1" value="154"
+              class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <div class="pt-1 border-t border-slate-200 dark:border-slate-700 flex items-baseline justify-between">
+              <span class="text-[11px] text-slate-500">Equivale a:</span>
+              <span class="font-mono text-base font-extrabold text-teal-600 dark:text-teal-400"><span id="res_nacl_g">9.00</span> g</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. SCHEDA VENTILAZIONE                                              -->
+    <!-- =================================================================== -->
+    <section id="tab-ventilazione" class="tab-panel hidden space-y-4">
+      <!-- Meccanica Respiratoria -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Pressioni &amp; Compliance</span>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Meccanica Respiratoria</h2>
+          </div>
+          <span id="dp_badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+            DP ≥ 15 cmH₂O
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="vent_ppicco" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">P Picco (cmH₂O)</label>
+            <input id="vent_ppicco" type="number" inputmode="decimal" step="1" value="30"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="vent_pplat" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">P Plateau (cmH₂O)</label>
+            <input id="vent_pplat" type="number" inputmode="decimal" step="1" value="25"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="vent_vt" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Vt (Litri)</label>
+            <input id="vent_vt" type="number" inputmode="decimal" step="0.01" value="0.42"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="vent_peepe" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">PEEPe (cmH₂O)</label>
+            <input id="vent_peepe" type="number" inputmode="decimal" step="0.5" value="5"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="vent_peepi" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">PEEPi (cmH₂O)</label>
+            <input id="vent_peepi" type="number" inputmode="decimal" step="0.5" value="0"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="vent_pesof" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">P Esof. <span class="text-[10px] opacity-70">(opz.)</span></label>
+            <input id="vent_pesof" type="number" inputmode="decimal" step="0.5" placeholder="—"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Output Meccanica -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[10px] font-semibold text-slate-500">PEEPtot</div>
+            <div class="font-mono text-lg font-extrabold"><span id="res_vent_peeptot">5.0</span> <span class="text-[10px] font-sans">cmH₂O</span></div>
+          </div>
+          <div id="card_dp" class="p-2.5 rounded-xl border transition-colors">
+            <div class="text-[10px] font-bold">Driving Press. (ΔP)</div>
+            <div class="font-mono text-lg font-extrabold"><span id="res_vent_dp">20.0</span> <span class="text-[10px] font-sans">cmH₂O</span></div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[10px] font-semibold text-slate-500">P Resistiva</div>
+            <div class="font-mono text-lg font-extrabold"><span id="res_vent_pres">5.0</span> <span class="text-[10px] font-sans">cmH₂O</span></div>
+          </div>
+        </div>
+
+        <!-- Sezione Pressione Esofagea (mostrata se compilata) -->
+        <div id="pesof_results" class="hidden pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">Analisi Transmurale &amp; Elastanza / Compliance</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">P Transm. Fine Esp.</div>
+              <div class="font-mono text-sm font-extrabold text-indigo-700 dark:text-indigo-300"><span id="res_pt_esp">—</span> cmH₂O</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">P Transm. Fine Insp.</div>
+              <div class="font-mono text-sm font-extrabold text-indigo-700 dark:text-indigo-300"><span id="res_pt_insp">—</span> cmH₂O</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-[10px] text-slate-500">Elast./Comp. Polmone</div>
+              <div class="font-mono text-sm font-extrabold"><span id="res_comp_lung">—</span></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-[10px] text-slate-500">Elast./Comp. Chest Wall</div>
+              <div class="font-mono text-sm font-extrabold"><span id="res_comp_cw">—</span></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 col-span-2 sm:col-span-2">
+              <div class="text-[10px] text-slate-500">Totale Sist. Respiratorio (Polmone + CW)</div>
+              <div class="font-mono text-sm font-extrabold"><span id="res_comp_tot">—</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IBW e Vt Protettivo -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">ARDSNet Protective Ventilation</span>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">IBW &amp; Volume Tidal Target (6 ml/kg)</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Sesso</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-vent-sex="M" class="vent-sex-btn active-preset py-2.5 rounded-xl border text-xs font-bold">Uomo</button>
+              <button type="button" data-vent-sex="F" class="vent-sex-btn py-2.5 rounded-xl border text-xs font-bold">Donna</button>
+            </div>
+          </div>
+          <div>
+            <label for="vent_altezza" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Altezza (cm)</label>
+            <input id="vent_altezza" type="number" inputmode="decimal" step="1" value="180"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] font-semibold text-slate-500">Peso Ideale (IBW)</div>
+            <div class="font-mono text-xl font-extrabold mt-0.5"><span id="res_vent_ibw">75.1</span> <span class="text-xs font-sans font-semibold text-slate-500">kg</span></div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
+            <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Vt Protettivo (6 ml/kg)</div>
+            <div class="font-mono text-xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5">
+              <span id="res_vent_vt_ml">451</span> <span class="text-xs font-sans">ml</span>
+              <span class="text-xs font-mono opacity-80">(<span id="res_vent_vt_l">0.45</span> L)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scambi Gassosi & Spazio Morto -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Ossigenazione &amp; Enghoff/Bohr</span>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Scambi Gassosi &amp; Spazio Morto</h2>
+          </div>
+          <span id="pf_badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">
+            P/F 300
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="vent_eta" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Età (anni)</label>
+            <input id="vent_eta" type="number" inputmode="numeric" value="80"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold" />
+          </div>
+          <div>
+            <label for="vent_fio2" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">FiO₂ (%)</label>
+            <input id="vent_fio2" type="number" inputmode="decimal" value="21"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold" />
+          </div>
+          <div>
+            <label for="vent_pao2" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">paO₂ (mmHg)</label>
+            <input id="vent_pao2" type="number" inputmode="decimal" value="63"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold" />
+          </div>
+          <div>
+            <label for="vent_pco2" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">paCO₂ (mmHg)</label>
+            <input id="vent_pco2" type="number" inputmode="decimal" value="58"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold" />
+          </div>
+          <div class="col-span-2">
+            <label for="vent_etco2" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">etCO₂ (mmHg)</label>
+            <input id="vent_etco2" type="number" inputmode="decimal" value="33"
+              class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[10px] text-slate-500">Rapporto P/F</div>
+            <div class="font-mono text-base font-extrabold"><span id="res_vent_pf">300</span> mmHg</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[10px] text-slate-500">paO₂ Attesa</div>
+            <div class="font-mono text-base font-extrabold"><span id="res_vent_pao2_att">64.2</span> mmHg</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[10px] text-slate-500">PAO₂ Alveolare</div>
+            <div class="font-mono text-base font-extrabold"><span id="res_vent_pao2_alv">77.2</span> mmHg</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[10px] text-slate-500">Gradiente A-a</div>
+            <div class="font-mono text-base font-extrabold"><span id="res_vent_grad_aa">79.8</span> mmHg</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 col-span-2 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-amber-800 dark:text-amber-300">Spazio Morto (Enghoff/Bohr)</div>
+              <div class="text-[10px] text-amber-700/80 dark:text-amber-400">Frazione Vd/Vt: <span id="res_vent_vd_pct" class="font-mono font-bold">43.1</span>%</div>
+            </div>
+            <div class="font-mono text-lg font-extrabold text-amber-800 dark:text-amber-300"><span id="res_vent_vd_vol">19.4</span> <span class="text-xs font-sans">ml</span></div>
+          </div>
+        </div>
+
+        <!-- Convertitore rapido mmHg <-> cmH2O -->
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] font-bold text-slate-500 uppercase mb-2">Convertitore Rapido Pressioni (1 mmHg = 1.3595 cmH₂O)</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+              <input id="conv_mmhg" type="number" inputmode="decimal" value="10" class="w-20 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono text-sm font-bold" />
+              <span class="text-xs text-slate-500">mmHg =</span>
+              <span id="res_conv_cmh2o" class="font-mono text-sm font-extrabold text-sky-600 dark:text-sky-400">13.60</span>
+              <span class="text-[10px] text-slate-400">cmH₂O</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl border border-slate-200 dark:border-slate-700">
+              <input id="conv_cmh2o" type="number" inputmode="decimal" value="13.6" class="w-20 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono text-sm font-bold" />
+              <span class="text-xs text-slate-500">cmH₂O =</span>
+              <span id="res_conv_mmhg" class="font-mono text-sm font-extrabold text-sky-600 dark:text-sky-400">10.00</span>
+              <span class="text-[10px] text-slate-400">mmHg</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. SCHEDA EMODINAMICA                                               -->
+    <!-- =================================================================== -->
+    <section id="tab-emodinamica" class="tab-panel hidden space-y-4">
+      <!-- Antropometria, Pressioni & Emogas -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Profilo Emodinamico Avanzato</span>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Parametri, Resistenze, O₂ &amp; Pmsf</h2>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-500">BSA (Mosteller)</div>
+            <div class="font-mono text-sm font-extrabold text-rose-600 dark:text-rose-400"><span id="res_emo_bsa">1.91</span> m²</div>
+          </div>
+        </div>
+
+        <!-- Antropometria -->
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="emo_alt" class="block text-[11px] font-semibold text-slate-500 mb-1">Altezza (cm)</label>
+            <input id="emo_alt" type="number" inputmode="decimal" value="170" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+          </div>
+          <div>
+            <label for="emo_peso" class="block text-[11px] font-semibold text-slate-500 mb-1">Peso (kg)</label>
+            <input id="emo_peso" type="number" inputmode="decimal" value="77" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+          </div>
+          <div>
+            <label for="emo_eta" class="block text-[11px] font-semibold text-slate-500 mb-1">Età (anni)</label>
+            <input id="emo_eta" type="number" inputmode="numeric" value="48" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+          </div>
+        </div>
+
+        <!-- Pressioni e Flussi -->
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-500 uppercase">Pressioni &amp; Portata Cardiaca</span>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sky-600 dark:text-sky-400 cursor-pointer">
+              <input id="emo_ci_auto" type="checkbox" class="rounded text-sky-600 focus:ring-sky-500" />
+              <span>Calcola CI = CO/BSA</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            <div>
+              <label for="emo_map" class="block text-[11px] font-semibold text-slate-500 mb-1">MAP (mmHg)</label>
+              <input id="emo_map" type="number" inputmode="decimal" value="103" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_pvc" class="block text-[11px] font-semibold text-slate-500 mb-1">PVC (mmHg)</label>
+              <input id="emo_pvc" type="number" inputmode="decimal" value="2" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_co" class="block text-[11px] font-semibold text-slate-500 mb-1">CO (L/min)</label>
+              <input id="emo_co" type="number" inputmode="decimal" step="0.1" value="4.3" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_wedge" class="block text-[11px] font-semibold text-slate-500 mb-1">WEDGE</label>
+              <input id="emo_wedge" type="number" inputmode="decimal" value="3" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_ci" class="block text-[11px] font-semibold text-slate-500 mb-1">CI (L/min/m²)</label>
+              <input id="emo_ci" type="number" inputmode="decimal" step="0.1" value="3.3" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Emogas Arterioso/Venoso & Hb -->
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <span class="block text-[11px] font-bold text-slate-500 uppercase">Emogas Arterioso / Venoso &amp; Hb</span>
+          <div class="grid grid-cols-4 gap-2">
+            <div>
+              <label for="emo_pao2" class="block text-[10px] font-semibold text-slate-500 mb-1">paO₂</label>
+              <input id="emo_pao2" type="number" inputmode="decimal" value="26" class="w-full px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_paco2" class="block text-[10px] font-semibold text-slate-500 mb-1">paCO₂</label>
+              <input id="emo_paco2" type="number" inputmode="decimal" value="26" class="w-full px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_pvo2" class="block text-[10px] font-semibold text-slate-500 mb-1">pvO₂</label>
+              <input id="emo_pvo2" type="number" inputmode="decimal" value="30" class="w-full px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_pvco2" class="block text-[10px] font-semibold text-slate-500 mb-1">pvCO₂</label>
+              <input id="emo_pvco2" type="number" inputmode="decimal" value="30" class="w-full px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_sao2" class="block text-[10px] font-semibold text-slate-500 mb-1">saO₂ (%)</label>
+              <input id="emo_sao2" type="number" inputmode="decimal" step="0.1" value="97.3" class="w-full px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_svo2" class="block text-[10px] font-semibold text-slate-500 mb-1">svO₂ (%)</label>
+              <input id="emo_svo2" type="number" inputmode="decimal" step="0.1" value="72.1" class="w-full px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_spo2" class="block text-[10px] font-semibold text-slate-500 mb-1">spO₂ (%)</label>
+              <input id="emo_spo2" type="number" inputmode="decimal" step="0.1" value="100" class="w-full px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="emo_hb" class="block text-[10px] font-semibold text-slate-500 mb-1">Hb (g/dl)</label>
+              <input id="emo_hb" type="number" inputmode="decimal" step="0.1" value="10.1" class="w-full px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabella Risultati Emodinamici -->
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="text-[11px] font-bold text-slate-500 uppercase">Resistenze &amp; Trasporto Ossigeno</div>
+          <div class="grid grid-cols-2 gap-2 text-xs" id="emo_results_grid">
+            <!-- Popolato dinamicamente via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Fluid Challenge & SVR da ECO-CO -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Risposta al Carico &amp; Ecocardiografia</span>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Fluid Challenge &amp; SVR da ECO-CO</h2>
+        </div>
+
+        <!-- Fluid Challenge -->
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Fluid Challenge (Variazione % SVV / PPV)</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label for="fc_svv_in" class="block text-[10px] text-slate-500">SVV iniz %</label>
+                  <input id="fc_svv_in" type="number" inputmode="decimal" value="30" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+                </div>
+                <div>
+                  <label for="fc_svv_fin" class="block text-[10px] text-slate-500">SVV fine %</label>
+                  <input id="fc_svv_fin" type="number" inputmode="decimal" value="10" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+                </div>
+              </div>
+              <div class="text-xs font-bold text-sky-600 dark:text-sky-400">Δ SVV: <span id="res_fc_svv" class="font-mono">66.7</span>%</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label for="fc_ppv_in" class="block text-[10px] text-slate-500">PPV iniz %</label>
+                  <input id="fc_ppv_in" type="number" inputmode="decimal" value="30" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+                </div>
+                <div>
+                  <label for="fc_ppv_fin" class="block text-[10px] text-slate-500">PPV fine %</label>
+                  <input id="fc_ppv_fin" type="number" inputmode="decimal" value="10" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+                </div>
+              </div>
+              <div class="text-xs font-bold text-sky-600 dark:text-sky-400">Δ PPV: <span id="res_fc_ppv" class="font-mono">66.7</span>%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SVR da ECO-CO -->
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="text-xs font-bold text-slate-700 dark:text-slate-200">SVR da ECO-CO</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="eco_map" class="block text-[10px] text-slate-500">MAP (mmHg)</label>
+              <input id="eco_map" type="number" inputmode="decimal" value="80" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="eco_cvp" class="block text-[10px] text-slate-500">CVP (mmHg)</label>
+              <input id="eco_cvp" type="number" inputmode="decimal" value="15" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label for="eco_co" class="block text-[10px] text-slate-500">eCO (L/min)</label>
+              <input id="eco_co" type="number" inputmode="decimal" step="0.1" value="3.6" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="text-xs">SVR: <span id="res_eco_svr" class="font-mono font-extrabold text-slate-900 dark:text-white">1444</span> <span class="text-[10px] text-slate-500">dyn·s/cm⁵</span></div>
+            <div class="text-xs">SVRi: <span id="res_eco_svri" class="font-mono font-extrabold text-slate-900 dark:text-white">756</span> <span class="text-[10px] text-slate-500">dyn·s·m²/cm⁵</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. SCHEDA USTIONI (BROOKE MODIFICATA)                               -->
+    <!-- =================================================================== -->
+    <section id="tab-ustioni" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">Rianimazione Volemica nel Grande Ustionato</span>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Formula di Brooke Modificata (2 ml × kg × %TBSA)</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="ust_peso" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Peso Reale (kg)</label>
+            <input id="ust_peso" type="number" inputmode="decimal" value="80"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="ust_tbsa" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Superficie Ustionata TBSA (%)</label>
+            <input id="ust_tbsa" type="number" inputmode="decimal" max="100" value="40"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Sesso (per IBW)</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-ust-sex="M" class="ust-sex-btn active-preset py-2.5 rounded-xl border text-xs font-bold">Uomo</button>
+              <button type="button" data-ust-sex="F" class="ust-sex-btn py-2.5 rounded-xl border text-xs font-bold">Donna</button>
+            </div>
+          </div>
+          <div>
+            <label for="ust_altezza" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Altezza (cm)</label>
+            <input id="ust_altezza" type="number" inputmode="decimal" value="180"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Totale 24h -->
+        <div class="p-3.5 rounded-2xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-orange-900 dark:text-orange-200">Infusione Totale Prime 24 Ore</div>
+            <div class="text-[11px] text-orange-700/80 dark:text-orange-400">Ringer Lattato (2 ml × Peso × %TBSA)</div>
+          </div>
+          <div class="font-mono text-2xl font-extrabold text-orange-700 dark:text-orange-300">
+            <span id="res_ust_tot24">6400</span> <span class="text-xs font-sans font-semibold">ml</span>
+          </div>
+        </div>
+
+        <!-- Prime 8 ore vs Restanti 16 ore -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100">Prime 8 Ore (50%)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800 dark:bg-orange-900/60 dark:text-orange-300">Dal trauma</span>
+            </div>
+            <div class="font-mono text-2xl font-extrabold text-sky-600 dark:text-sky-400">
+              <span id="res_ust_rate8">400</span> <span class="text-xs font-sans font-semibold text-slate-500">ml/h</span>
+            </div>
+            <div class="text-xs text-slate-500">Volume totale: <span id="res_ust_vol8" class="font-mono font-bold text-slate-700 dark:text-slate-300">3200</span> ml</div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800 dark:text-slate-100">Restanti 16 Ore (50%)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300">Ore 8 → 24</span>
+            </div>
+            <div class="font-mono text-2xl font-extrabold text-sky-600 dark:text-sky-400">
+              <span id="res_ust_rate16">200</span> <span class="text-xs font-sans font-semibold text-slate-500">ml/h</span>
+            </div>
+            <div class="text-xs text-slate-500">Volume totale: <span id="res_ust_vol16" class="font-mono font-bold text-slate-700 dark:text-slate-300">3200</span> ml</div>
+          </div>
+        </div>
+
+        <!-- Target Diuresi Oraria & IBW -->
+        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Target Diuresi Oraria (0.5 ml/kg IBW)</div>
+            <div class="text-[11px] text-emerald-700/80 dark:text-emerald-400">IBW calcolato: <span id="res_ust_ibw" class="font-mono font-bold">75.8</span> kg</div>
+          </div>
+          <div class="font-mono text-xl font-extrabold text-emerald-700 dark:text-emerald-300">
+            <span id="res_ust_diuresi">37.9</span> <span class="text-xs font-sans font-semibold">ml/h</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. SCHEDA CLCREA (FUNZIONE RENALE)                                  -->
+    <!-- =================================================================== -->
+    <section id="tab-clcrea" class="tab-panel hidden space-y-4">
+      <!-- Clearance Creatinina 24h -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Raccolta Urine 24 Ore</span>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Clearance Creatinina Misurata</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="cl_crea_p" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Crea Plasmatica (mg/dl)</label>
+            <input id="cl_crea_p" type="number" inputmode="decimal" step="0.01" value="0.89"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold" />
+          </div>
+          <div>
+            <label for="cl_crea_u_gl" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Crea Urinaria 24h (g/L)</label>
+            <input id="cl_crea_u_gl" type="number" inputmode="decimal" step="0.01" value="0.65"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold" />
+            <div class="text-[11px] text-slate-500 mt-1">= <span id="res_cl_crea_u_mgdl" class="font-mono font-bold text-slate-700 dark:text-slate-300">65.0</span> mg/dl</div>
+          </div>
+          <div>
+            <label for="cl_vol_u" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Volume Urine 24h (ml)</label>
+            <input id="cl_vol_u" type="number" inputmode="numeric" step="10" value="1930"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-sky-900 dark:text-sky-200">Clearance Creatinina</div>
+            <div class="text-[11px] text-sky-700/80 dark:text-sky-400">((Crea_U [mg/dl] × Vol) / Crea_P) / 1440</div>
+          </div>
+          <div class="font-mono text-2xl font-extrabold text-sky-700 dark:text-sky-300">
+            <span id="res_cl_crea">97.9</span> <span class="text-xs font-sans font-semibold">ml/min</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUN / Creatinina Ratio -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Valutazione Pre-Renale vs Parenchimale</span>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Rapporto BUN / Creatinina</h2>
+          </div>
+          <span id="bun_badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800">
+            &gt; 20 (Pre-renale)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="bun_urea" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Urea (mg/dl)</label>
+            <input id="bun_urea" type="number" inputmode="decimal" step="1" value="132"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold" />
+          </div>
+          <div>
+            <label for="bun_crea" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Creatinina (mg/dl)</label>
+            <input id="bun_crea" type="number" inputmode="decimal" step="0.01" value="1.39"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="text-[11px] text-slate-500">BUN (Urea / 2.1428)</div>
+            <div class="font-mono text-xl font-extrabold mt-0.5"><span id="res_bun_val">61.6</span> <span class="text-xs font-sans text-slate-500">mg/dl</span></div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800">
+            <div class="text-[11px] font-bold text-amber-800 dark:text-amber-300">BUN / Creatinina Ratio</div>
+            <div class="font-mono text-xl font-extrabold text-amber-800 dark:text-amber-300 mt-0.5"><span id="res_bun_ratio">44.3</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Convertitori Unità SI <-> Convenzionali -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Unità Internazionali SI</span>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Convertitori Urea &amp; Creatinina</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <label for="si_urea_mmol" class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Urea (mmol/L)</label>
+            <input id="si_urea_mmol" type="number" inputmode="decimal" step="0.1" value="22"
+              class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold" />
+            <div class="pt-1 border-t border-slate-200 dark:border-slate-700 flex items-baseline justify-between">
+              <span class="text-[11px] text-slate-500">× 6.006 =</span>
+              <span class="font-mono text-base font-extrabold text-teal-600 dark:text-teal-400"><span id="res_si_urea_mgdl">132.1</span> mg/dl</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <label for="si_crea_umol" class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Creatinina (µmol/L)</label>
+            <input id="si_crea_umol" type="number" inputmode="decimal" step="1" value="79"
+              class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-base font-bold" />
+            <div class="pt-1 border-t border-slate-200 dark:border-slate-700 flex items-baseline justify-between">
+              <span class="text-[11px] text-slate-500">÷ 88 =</span>
+              <span class="font-mono text-base font-extrabold text-teal-600 dark:text-teal-400"><span id="res_si_crea_mgdl">0.90</span> mg/dl</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. SCHEDA OPPIOIDI (CONVERSIONE EQUIANALGESICA MORFINA)              -->
+    <!-- =================================================================== -->
+    <section id="tab-oppioidi" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Matrice di Conversione Morfina</span>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Equianalgesia per Via di Somministrazione</h2>
+        </div>
+
+        <!-- Selettore Via Attuale -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">1. Seleziona Via di Somministrazione Attuale</label>
+          <div class="grid grid-cols-3 gap-1.5" id="opioid_route_btns">
+            <button type="button" data-route="Orale" class="opioid-route-btn active-preset py-2.5 px-2 rounded-xl border text-xs font-bold">Orale</button>
+            <button type="button" data-route="IM" class="opioid-route-btn py-2.5 px-2 rounded-xl border text-xs font-bold">IM</button>
+            <button type="button" data-route="SC" class="opioid-route-btn py-2.5 px-2 rounded-xl border text-xs font-bold">SC</button>
+            <button type="button" data-route="EV" class="opioid-route-btn py-2.5 px-2 rounded-xl border text-xs font-bold">EV</button>
+            <button type="button" data-route="Peridurale" class="opioid-route-btn py-2.5 px-2 rounded-xl border text-xs font-bold">Peridurale</button>
+            <button type="button" data-route="Subaracnoidea" class="opioid-route-btn py-2.5 px-2 rounded-xl border text-xs font-bold">Subaracnoidea</button>
+          </div>
+        </div>
+
+        <!-- Dose Attuale -->
+        <div>
+          <label for="opioid_dose" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">2. Dose Attuale Morfina (<span id="opioid_current_label" class="text-purple-600 dark:text-purple-400 font-bold">Orale</span> — mg/die)</label>
+          <input id="opioid_dose" type="number" inputmode="decimal" step="0.5" value="20"
+            class="w-full px-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xl font-extrabold focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+        </div>
+
+        <!-- Griglia Dosi Equivalenti -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-500 uppercase">Dosi Equivalenti Calcolate (mg/die)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="opioid_results_grid">
+            <!-- Popolato via JS -->
+          </div>
+        </div>
+
+        <!-- Avviso Clinico Tolleranza Crociata -->
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5">
+          <svg class="w-5 h-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <span class="font-bold">Avviso di Sicurezza Clinica:</span> In caso di rotazione d'oppioide o cambio di via di somministrazione, considerare una <strong>riduzione del 25% – 50%</strong> della dose equianalgesica calcolata per tolleranza crociata incompleta e monitorare la sedazione/frequenza respiratoria.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 7. SCHEDA NUTRIZIONE (PESO IDEALE & BILANCIO AZOTATO)                -->
+    <!-- =================================================================== -->
+    <section id="tab-nutrizione" class="tab-panel hidden space-y-4">
+      <!-- Peso Ideale IBW -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Target Calorico-Proteico</span>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Peso Corporeo Ideale (IBW)</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Sesso</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-nut-sex="M" class="nut-sex-btn active-preset py-2.5 rounded-xl border text-xs font-bold">Uomo</button>
+              <button type="button" data-nut-sex="F" class="nut-sex-btn py-2.5 rounded-xl border text-xs font-bold">Donna</button>
+            </div>
+          </div>
+          <div>
+            <label for="nut_altezza" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Altezza (cm)</label>
+            <input id="nut_altezza" type="number" inputmode="decimal" value="170"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Peso Ideale (IBW)</div>
+            <div class="text-[11px] text-emerald-700/80 dark:text-emerald-400">Formula Devine / Hamwi adattata</div>
+          </div>
+          <div class="font-mono text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">
+            <span id="res_nut_ibw">66.6</span> <span class="text-xs font-sans font-semibold">kg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bilancio Azotato -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Catabolismo Proteico in ICU</span>
+            <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Bilancio Azotato (24 Ore)</h2>
+          </div>
+          <span id="nut_nb_badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">
+            Anabolico
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="nut_urea_u" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Urea Urinaria 24h (g/24h)</label>
+            <input id="nut_urea_u" type="number" inputmode="decimal" step="0.1" value="13.6"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold" />
+          </div>
+          <div>
+            <label for="nut_perdite" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Perdite Feci/Cute (g/24h)</label>
+            <input id="nut_perdite" type="number" inputmode="decimal" step="0.5" value="4"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold" />
+          </div>
+          <div>
+            <label for="nut_prot" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Proteine NE/NP (g/24h)</label>
+            <input id="nut_prot" type="number" inputmode="decimal" step="0.5" value="54.4"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-lg font-bold" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-sky-900 dark:text-sky-200">Bilancio Azotato Netto</div>
+            <div class="text-[11px] text-sky-700/80 dark:text-sky-400">(Proteine / 6.25) − ((Urea_U / 6.25) + Perdite)</div>
+          </div>
+          <div class="font-mono text-2xl font-extrabold text-sky-700 dark:text-sky-300">
+            <span id="res_nut_nb">+2.53</span> <span class="text-xs font-sans font-semibold">g N/die</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA INFERIORE FISSA CON PULSANTE COPIA RIEPILOGO -->
+  <div class="fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe">
+    <div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center justify-between gap-3">
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight hidden sm:block">
+        Uso riservato a personale sanitario. Verificare sempre i protocolli di reparto.
+      </div>
+      <button id="btnCopySummary" type="button"
+        class="w-full sm:w-auto sm:ml-auto px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-bold text-sm shadow-lg shadow-sky-600/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+        </svg>
+        <span>Copia riepilogo per cartella</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST DI NOTIFICA -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 transform -translate-y-2">
+    <div class="px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl flex items-center gap-2">
+      <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMsg">Riepilogo copiato negli appunti!</span>
+    </div>
+  </div>
+
+  <!-- MODAL ISTRUZIONI INSTALLAZIONE PWA (iOS & Android) -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-bold">📲</div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Installa ICU Calc Pro</h3>
+        </div>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Puoi installare questa app direttamente sulla schermata Home del tuo smartphone per aprirla a schermo intero e usarla anche offline in reparto:
+      </p>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+          <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>🍎 iPhone / iPad (Safari)</span>
+          </div>
+          <ol class="list-decimal list-inside text-slate-600 dark:text-slate-300 space-y-0.5">
+            <li>Tocca l'icona <strong>Condividi</strong> (quadrato con freccia verso l'alto) nella barra di Safari.</li>
+            <li>Scorri verso il basso e seleziona <strong>"Aggiungi alla schermata Home"</strong>.</li>
+            <li>Conferma toccando <strong>Aggiungi</strong> in alto a destra.</li>
+          </ol>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+          <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>🤖 Android (Google Chrome)</span>
+          </div>
+          <ol class="list-decimal list-inside text-slate-600 dark:text-slate-300 space-y-0.5">
+            <li>Tocca il menu <strong>⋮</strong> (tre puntini in alto a destra).</li>
+            <li>Seleziona <strong>"Installa app"</strong> oppure <strong>"Aggiungi a schermata Home"</strong>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <button id="btnConfirmModal" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs hover:bg-sky-500 transition">
+        Ho capito
+      </button>
+    </div>
+  </div>
+
+  <!-- STILI DINAMICI PER TAB E PRESET -->
+  <style>
+    .tab-btn {
+      background-color: transparent;
+      color: #64748b;
+    }
+    .dark .tab-btn {
+      color: #94a3b8;
+    }
+    .tab-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 4px 12px -2px rgba(2, 132, 199, 0.35);
+    }
+
+    .tbw-preset-btn, .na-sol-btn, .vent-sex-btn, .ust-sex-btn, .opioid-route-btn, .nut-sex-btn {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    .dark .tbw-preset-btn, .dark .na-sol-btn, .dark .vent-sex-btn, .dark .ust-sex-btn, .dark .opioid-route-btn, .dark .nut-sex-btn {
+      background-color: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    .active-preset {
+      background-color: #e0f2fe !important;
+      border-color: #0284c7 !important;
+      color: #0369a1 !important;
+    }
+    .dark .active-preset {
+      background-color: rgba(2, 132, 199, 0.25) !important;
+      border-color: #38bdf8 !important;
+      color: #7dd3fc !important;
+    }
+  </style>
+
+  <!-- LOGICA APPLICATIVA & PWA -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 0. REGISTRAZIONE MANIFEST & SERVICE WORKER INLINE PER PWA
+      // =========================================================================
+      try {
+        const manifestObj = {
+          name: 'ICU Calc Pro - Terapia Intensiva',
+          short_name: 'ICU Calc Pro',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0284c7',
+          description: 'Calcolatore clinico avanzato per Terapia Intensiva e Anestesia',
+          icons: [
+            {
+              src: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="%230284c7"/><path d="M168 96h-32l-24 72L64 24 40 96H16" fill="none" stroke="white" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+              sizes: '192x192',
+              type: 'image/svg+xml'
+            }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        const linkEl = document.createElement('link');
+        linkEl.rel = 'manifest';
+        linkEl.href = manifestURL;
+        document.head.appendChild(linkEl);
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'icu-calc-pro-v2.2';
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+            self.addEventListener('fetch', e => {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {
+        // Fallback silenzioso in ambienti sandboxed
+      }
+
+      // =========================================================================
+      // 1. GESTIONE STATO E UTILITÀ
+      // =========================================================================
+      const state = {
+        activeTab: 'sodio',
+        tbwFactor: 0.6,
+        ventSex: 'M',
+        ustSex: 'M',
+        nutSex: 'M',
+        opioidRoute: 'Orale'
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const val = (id) => {
+        const el = $(id);
+        if (!el) return 0;
+        const v = parseFloat(el.value);
+        return isNaN(v) ? 0 : v;
+      };
+      const fmt = (num, dec = 2) => {
+        if (!isFinite(num) || isNaN(num)) return '—';
+        return Number(num).toFixed(dec);
+      };
+
+      // Tema Scuro / Chiaro
+      function initTheme() {
+        const saved = localStorage.getItem('icu_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      }
+      initTheme();
+
+      $('btnThemeToggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('icu_theme', isDark ? 'dark' : 'light');
+      });
+
+      // Navigazione Schede
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          state.activeTab = target;
+
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+          document.querySelectorAll('.tab-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+          });
+        });
+      });
+
+      // Modal Istruzioni PWA
+      const modal = $('installModal');
+      $('btnInstallModal').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      [$('btnCloseModal'), $('btnConfirmModal')].forEach((b) =>
+        b.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        })
+      );
+
+      // Toast Notification
+      let toastTimeout;
+      function showToast(msg) {
+        const toast = $('toast');
+        $('toastMsg').textContent = msg;
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('opacity-0', '-translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      // =========================================================================
+      // 2. CALCOLI SCHEDA 1: SODIO
+      // =========================================================================
+      function updateTbwFromWeight() {
+        const peso = val('na_peso');
+        $('na_tbw').value = fmt(peso * state.tbwFactor, 1);
+      }
+
+      document.querySelectorAll('.tbw-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tbw-preset-btn').forEach((b) => b.classList.remove('active-preset'));
+          btn.classList.add('active-preset');
+          state.tbwFactor = parseFloat(btn.dataset.tbwFactor);
+          updateTbwFromWeight();
+          calcSodio();
+        });
+      });
+
+      $('na_peso').addEventListener('input', () => {
+        updateTbwFromWeight();
+        calcSodio();
+      });
+
+      document.querySelectorAll('.na-sol-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.na-sol-btn').forEach((b) => b.classList.remove('active-preset'));
+          btn.classList.add('active-preset');
+          $('na_soluzione').value = btn.dataset.naSol;
+          calcSodio();
+        });
+      });
+
+      function calcSodio() {
+        const tbw = val('na_tbw');
+        const naAtt = val('na_attuale');
+        const naTarg = val('na_target');
+        const naSol = val('na_soluzione');
+
+        // Deficit idrico (L) = ((Na_attuale - Na_target) * TBW) / Na_target
+        const deficit = naTarg > 0 ? ((naAtt - naTarg) * tbw) / naTarg : 0;
+
+        // Variazione sodiemia con 1 L di soluzione (mEq/L) = (Na_soluzione - Na_attuale) / (TBW + 1)
+        const delta1L = (naSol - naAtt) / (tbw + 1);
+
+        // Velocità infusione consigliata per calo di 0.5 mEq/L/h (ml/h) = (1000 * 0.5 / Variazione_sodiemia) * -1
+        const rate = delta1L !== 0 ? (1000 * 0.5 / delta1L) * -1 : 0;
+
+        $('res_na_deficit').textContent = fmt(deficit, 2);
+        $('res_na_delta1l').textContent = fmt(delta1L, 2);
+        $('res_na_rate').textContent = rate > 0 && isFinite(rate) ? fmt(rate, 0) : '—';
+
+        // Alert clinici di sicurezza
+        const alertBox = $('na_alert_box');
+        const alertText = $('na_alert_text');
+        const badge = $('na_safety_badge');
+        const deltaTot = naAtt - naTarg;
+
+        if (naSol >= naAtt) {
+          alertBox.className = 'p-3 rounded-xl border text-xs font-medium flex items-start gap-2.5 bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200';
+          alertText.innerHTML = '<strong>Attenzione:</strong> La concentrazione di Na⁺ nella soluzione infusa (≥ Na⁺ attuale) non riduce la sodiemia ma la aumenta.';
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+          badge.textContent = 'Soluzione Iper/Iso';
+        } else if (deltaTot > 10) {
+          alertBox.className = 'p-3 rounded-xl border text-xs font-medium flex items-start gap-2.5 bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200';
+          alertText.innerHTML = `<strong>Rischio Edema Cerebrale:</strong> Il salto selezionato è di <strong>${fmt(deltaTot, 1)} mEq/L</strong>. Non superare un calo di <strong>8–10 mEq/L nelle prime 24 ore</strong> (max 0.5 mEq/L/h).`;
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+          badge.textContent = 'Target > 10 mEq';
+        } else {
+          alertBox.classList.add('hidden');
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+          badge.textContent = 'Velocità ≤ 0.5/h';
+        }
+
+        // Sezione B: Correzione Sodio per Glicemia
+        const naGlic = val('na_glic_na');
+        const glu = val('na_glic_glu');
+        const naCorr = naGlic + 2.4 * ((glu - 100) / 100);
+        $('res_na_corretto').textContent = fmt(naCorr, 1);
+
+        // Sezione C: Conversione NaCl g <-> mEq
+        const gIn = val('nacl_g_in');
+        const meqIn = val('nacl_meq_in');
+        $('res_nacl_meq').textContent = fmt(gIn / 0.0584415584, 2);
+        $('res_nacl_g').textContent = fmt(0.0584415584 * meqIn, 2);
+      }
+
+      ['na_tbw', 'na_attuale', 'na_target', 'na_soluzione', 'na_glic_na', 'na_glic_glu', 'nacl_g_in', 'nacl_meq_in'].forEach((id) => {
+        $(id).addEventListener('input', calcSodio);
+      });
+
+      // =========================================================================
+      // 3. CALCOLI SCHEDA 2: VENTILAZIONE
+      // =========================================================================
+      document.querySelectorAll('.vent-sex-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.vent-sex-btn').forEach((b) => b.classList.remove('active-preset'));
+          btn.classList.add('active-preset');
+          state.ventSex = btn.dataset.ventSex;
+          calcVentilazione();
+        });
+      });
+
+      function calcVentilazione() {
+        const pPicco = val('vent_ppicco');
+        const pPlat = val('vent_pplat');
+        const peepe = val('vent_peepe');
+        const peepi = val('vent_peepi');
+        const vt = val('vent_vt');
+        const pesofRaw = $('vent_pesof').value.trim();
+
+        const peepTot = peepe + peepi;
+        const dp = pPlat - peepTot;
+        const pRes = pPicco - pPlat;
+
+        $('res_vent_peeptot').textContent = fmt(peepTot, 1);
+        $('res_vent_dp').textContent = fmt(dp, 1);
+        $('res_vent_pres').textContent = fmt(pRes, 1);
+
+        // Alert Driving Pressure (< 15 verde, >= 15 rosso)
+        const dpBadge = $('dp_badge');
+        const cardDp = $('card_dp');
+        if (dp < 15) {
+          dpBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+          dpBadge.textContent = 'DP < 15 (Protettiva)';
+          cardDp.className = 'p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300';
+        } else {
+          dpBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+          dpBadge.textContent = 'DP ≥ 15 cmH₂O';
+          cardDp.className = 'p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300';
+        }
+
+        // Pressione esofagea (esattamente come da specifica Excel)
+        const pesofBox = $('pesof_results');
+        if (pesofRaw !== '' && !isNaN(parseFloat(pesofRaw)) && vt > 0) {
+          const pEsof = parseFloat(pesofRaw);
+          const ptEsp = peepTot - pEsof;
+          const ptInsp = pPlat - pEsof;
+          const compLung = ptInsp / vt;
+          const compCw = pEsof / vt;
+          const compTot = compLung + compCw;
+
+          $('res_pt_esp').textContent = fmt(ptEsp, 1);
+          $('res_pt_insp').textContent = fmt(ptInsp, 1);
+          $('res_comp_lung').textContent = fmt(compLung, 1);
+          $('res_comp_cw').textContent = fmt(compCw, 1);
+          $('res_comp_tot').textContent = fmt(compTot, 1);
+          pesofBox.classList.remove('hidden');
+        } else {
+          pesofBox.classList.add('hidden');
+        }
+
+        // IBW e Vt protettivo
+        const alt = val('vent_altezza');
+        const ibwUomo = 50 + 0.91 * (alt - 152.4);
+        const ibwDonna = 45.5 + 0.91 * (alt - 152.4);
+        const ibw = state.ventSex === 'M' ? ibwUomo : ibwDonna;
+        const vtTargetL = 0.006 * ibw;
+
+        $('res_vent_ibw').textContent = fmt(ibw, 1);
+        $('res_vent_vt_l').textContent = fmt(vtTargetL, 2);
+        $('res_vent_vt_ml').textContent = fmt(vtTargetL * 1000, 0);
+
+        // Scambi gassosi & Spazio morto
+        const fio2 = val('vent_fio2');
+        const pao2 = val('vent_pao2');
+        const pco2 = val('vent_pco2');
+        const etco2 = val('vent_etco2');
+
+        const pf = fio2 > 0 ? pao2 / (fio2 / 100) : 0;
+        const pao2Attesa = pao2 - 0.3 * (fio2 - 25);
+        const pao2Alv = 713 * (fio2 / 100) - pco2 / 0.8;
+        const gradAa = ((fio2 * 713 - 1.2 * pco2) / 100) - pao2;
+
+        // Spazio morto (Enghoff/Bohr) = (1 - (etCO2 / pCO2)) * (Vt_IBW_uomo * 100)
+        const vdFrac = pco2 > 0 ? 1 - etco2 / pco2 : 0;
+        const vtIbwUomo = 0.006 * ibwUomo;
+        const vdVol = vdFrac * (vtIbwUomo * 100);
+
+        $('res_vent_pf').textContent = fmt(pf, 0);
+        $('res_vent_pao2_att').textContent = fmt(pao2Attesa, 1);
+        $('res_vent_pao2_alv').textContent = fmt(pao2Alv, 1);
+        $('res_vent_grad_aa').textContent = fmt(gradAa, 1);
+        $('res_vent_vd_pct').textContent = fmt(vdFrac * 100, 1);
+        $('res_vent_vd_vol').textContent = fmt(vdVol, 1);
+
+        // Badge severità ARDS (P/F)
+        const pfBadge = $('pf_badge');
+        if (pf > 300) {
+          pfBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+          pfBadge.textContent = `P/F ${fmt(pf, 0)} • Normale`;
+        } else if (pf > 200) {
+          pfBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+          pfBadge.textContent = `P/F ${fmt(pf, 0)} • ARDS Lieve`;
+        } else if (pf > 100) {
+          pfBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300';
+          pfBadge.textContent = `P/F ${fmt(pf, 0)} • ARDS Mod.`;
+        } else {
+          pfBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+          pfBadge.textContent = `P/F ${fmt(pf, 0)} • ARDS Grave`;
+        }
+      }
+
+      ['vent_ppicco', 'vent_pplat', 'vent_peepe', 'vent_peepi', 'vent_pesof', 'vent_vt', 'vent_altezza', 'vent_eta', 'vent_fio2', 'vent_pao2', 'vent_pco2', 'vent_etco2'].forEach((id) => {
+        $(id).addEventListener('input', calcVentilazione);
+      });
+
+      $('conv_mmhg').addEventListener('input', () => {
+        $('res_conv_cmh2o').textContent = fmt(val('conv_mmhg') * 1.3595, 2);
+      });
+      $('conv_cmh2o').addEventListener('input', () => {
+        $('res_conv_mmhg').textContent = fmt(val('conv_cmh2o') / 1.3595, 2);
+      });
+
+      // =========================================================================
+      // 4. CALCOLI SCHEDA 3: EMODINAMICA
+      // =========================================================================
+      function calcEmodinamica() {
+        const alt = val('emo_alt');
+        const peso = val('emo_peso');
+        const eta = val('emo_eta');
+        const bsa = Math.sqrt((alt * peso) / 3600);
+        $('res_emo_bsa').textContent = fmt(bsa, 2);
+
+        const map = val('emo_map');
+        const pvc = val('emo_pvc');
+        const co = val('emo_co');
+        const wedge = val('emo_wedge');
+
+        if ($('emo_ci_auto').checked && bsa > 0) {
+          $('emo_ci').value = fmt(co / bsa, 2);
+        }
+        const ci = val('emo_ci');
+
+        const pao2 = val('emo_pao2');
+        const paco2 = val('emo_paco2');
+        const pvo2 = val('emo_pvo2');
+        const pvco2 = val('emo_pvco2');
+        const sao2 = val('emo_sao2');
+        const svo2 = val('emo_svo2');
+        const spo2 = val('emo_spo2');
+        const hb = val('emo_hb');
+
+        const svr = co > 0 ? ((map - pvc) / co) * 80 : 0;
+        const svri = bsa > 0 ? svr / bsa : 0;
+        const pvr = co > 0 ? ((wedge - pvc) / co) * 80 : 0;
+        const pvri = bsa > 0 ? pvr / bsa : 0;
+
+        const cao2 = (0.0138 * hb * sao2) + pao2 * 0.0031;
+        const cvo2 = (0.0138 * hb * svo2) + pvo2 * 0.0031;
+        const cco2 = (1.36 * hb) * (spo2 / 100) + (0.0031 * pao2);
+
+        const do2 = cao2 * co * 10;
+        const vo2 = (cao2 - cvo2) * co * 10;
+        const o2er = cao2 > 0 ? ((cao2 - cvo2) / cao2) * 100 : 0;
+        const o2ei = sao2 > 0 ? ((sao2 - svo2) / sao2) * 100 : 0;
+        const shunt = (cco2 - cvo2) !== 0 ? ((cco2 - cao2) / (cco2 - cvo2)) * 100 : 0;
+        const gapRatio = (cao2 - cvo2) !== 0 ? (pvco2 - paco2) / (cao2 - cvo2) : 0;
+
+        // Pmsf (Parkin & Leaning)
+        const denomPmsf = 4.5 * (Math.pow(0.99, eta) - 15) * 0.007184 * Math.pow(alt, 0.725) * Math.pow(peso, 0.425);
+        const pmsf = denomPmsf !== 0
+          ? 0.96 * pvc + 0.04 * map + co * ((0.038 * (94.17 + 0.199 * eta)) / denomPmsf)
+          : 0;
+        const eh = pmsf !== 0 ? (pmsf - pvc) / pmsf : 0;
+        const pvrGrad = pmsf - pvc;
+        const rvr = ci > 0 ? pvrGrad / ci : 0;
+
+        const items = [
+          { label: 'SVR', val: fmt(svr, 0), unit: 'dyn·s/cm⁵', vn: '700-1600', ok: svr >= 700 && svr <= 1600 },
+          { label: 'SVRI', val: fmt(svri, 0), unit: 'dyn·s·m²/cm⁵', vn: '1970-2390', ok: svri >= 1970 && svri <= 2390 },
+          { label: 'PVR', val: fmt(pvr, 0), unit: 'dyn·s/cm⁵', vn: '20-130', ok: pvr >= 20 && pvr <= 130 },
+          { label: 'PVRI', val: fmt(pvri, 0), unit: 'dyn·s·m²/cm⁵', vn: '30-240', ok: pvri >= 30 && pvri <= 240 },
+          { label: 'CaO₂', val: fmt(cao2, 1), unit: 'ml/dl', vn: '16-22', ok: cao2 >= 16 && cao2 <= 22 },
+          { label: 'CvO₂', val: fmt(cvo2, 1), unit: 'ml/dl', vn: '~15', ok: cvo2 >= 12 && cvo2 <= 17 },
+          { label: 'CcO₂', val: fmt(cco2, 1), unit: 'ml/dl', vn: 'Capillare', ok: true },
+          { label: 'DO₂', val: fmt(do2, 0), unit: 'ml/min', vn: '950-1150', ok: do2 >= 950 && do2 <= 1150 },
+          { label: 'VO₂', val: fmt(vo2, 0), unit: 'ml/min', vn: '200-250', ok: vo2 >= 200 && vo2 <= 250 },
+          { label: 'O₂ER', val: fmt(o2er, 1), unit: '%', vn: '22-30%', ok: o2er >= 22 && o2er <= 30 },
+          { label: 'O₂EI', val: fmt(o2ei, 1), unit: '%', vn: '20-25%', ok: o2ei >= 20 && o2ei <= 25 },
+          { label: 'Shunt Qs/Qt', val: fmt(shunt, 1), unit: '%', vn: '< 5-10%', ok: shunt <= 10 },
+          { label: 'ΔCO₂ / ΔO₂', val: fmt(gapRatio, 2), unit: 'mmHg/ml', vn: '< 1.4-1.8', ok: gapRatio <= 1.8, alert: gapRatio > 1.8 },
+          { label: 'Pmsf', val: fmt(pmsf, 1), unit: 'mmHg', vn: 'Riemp. sist.', ok: true },
+          { label: 'Eh (Effic. Cuore)', val: fmt(eh, 2), unit: '', vn: '0-1', ok: true },
+          { label: 'Pvr (Grad. Ritorno)', val: fmt(pvrGrad, 1), unit: 'mmHg', vn: 'Pmsf - PVC', ok: true },
+          { label: 'RVR (Res. Venosa)', val: fmt(rvr, 2), unit: 'mmHg·min·m²/L', vn: 'Pvr / CI', ok: true }
+        ];
+
+        $('emo_results_grid').innerHTML = items.map((it) => {
+          const borderClass = it.alert
+            ? 'border-rose-400 bg-rose-50/80 dark:border-rose-700 dark:bg-rose-950/50'
+            : 'border-slate-200 bg-slate-50/80 dark:border-slate-700 dark:bg-slate-800/70';
+          const textClass = it.alert ? 'text-rose-700 dark:text-rose-300' : 'text-slate-900 dark:text-white';
+          return `
+            <div class="p-2.5 rounded-xl border ${borderClass}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-slate-700 dark:text-slate-300">${it.label}</span>
+                <span class="text-[9px] font-medium px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${it.vn}</span>
+              </div>
+              <div class="font-mono text-base font-extrabold ${textClass} mt-1">
+                ${it.val} <span class="text-[10px] font-sans font-normal text-slate-500">${it.unit}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Fluid Challenge
+        const svvIn = val('fc_svv_in');
+        const svvFin = val('fc_svv_fin');
+        const ppvIn = val('fc_ppv_in');
+        const ppvFin = val('fc_ppv_fin');
+        $('res_fc_svv').textContent = svvIn > 0 ? fmt(((svvIn - svvFin) / svvIn) * 100, 1) : '—';
+        $('res_fc_ppv').textContent = ppvIn > 0 ? fmt(((ppvIn - ppvFin) / ppvIn) * 100, 1) : '—';
+
+        // SVR da ECO-CO
+        const ecoMap = val('eco_map');
+        const ecoCvp = val('eco_cvp');
+        const ecoCo = val('eco_co');
+        const ecoSvr = ecoCo > 0 ? ((ecoMap - ecoCvp) / ecoCo) * 80 : 0;
+        const ecoSvri = bsa > 0 ? ecoSvr / bsa : 0;
+        $('res_eco_svr').textContent = fmt(ecoSvr, 0);
+        $('res_eco_svri').textContent = fmt(ecoSvri, 0);
+      }
+
+      ['emo_alt', 'emo_peso', 'emo_eta', 'emo_map', 'emo_pvc', 'emo_co', 'emo_wedge', 'emo_ci', 'emo_ci_auto',
+       'emo_pao2', 'emo_paco2', 'emo_pvo2', 'emo_pvco2', 'emo_sao2', 'emo_svo2', 'emo_spo2', 'emo_hb',
+       'fc_svv_in', 'fc_svv_fin', 'fc_ppv_in', 'fc_ppv_fin', 'eco_map', 'eco_cvp', 'eco_co'].forEach((id) => {
+        $(id).addEventListener('input', calcEmodinamica);
+      });
+
+      // =========================================================================
+      // 5. CALCOLI SCHEDA 4: USTIONI
+      // =========================================================================
+      document.querySelectorAll('.ust-sex-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ust-sex-btn').forEach((b) => b.classList.remove('active-preset'));
+          btn.classList.add('active-preset');
+          state.ustSex = btn.dataset.ustSex;
+          calcUstioni();
+        });
+      });
+
+      function calcUstioni() {
+        const peso = val('ust_peso');
+        const tbsa = val('ust_tbsa');
+        const alt = val('ust_altezza');
+
+        const ibw = state.ustSex === 'M'
+          ? ((alt - 152) / 2.5) * 2.3 + 50
+          : ((alt - 152) / 2.5) * 2.3 + 45.5;
+
+        const tot24 = 2 * peso * tbsa;
+        const vol8 = tot24 / 2;
+        const rate8 = vol8 / 8;
+        const vol16 = tot24 / 2;
+        const rate16 = vol16 / 16;
+        const diuresi = 0.5 * ibw;
+
+        $('res_ust_tot24').textContent = fmt(tot24, 0);
+        $('res_ust_vol8').textContent = fmt(vol8, 0);
+        $('res_ust_rate8').textContent = fmt(rate8, 0);
+        $('res_ust_vol16').textContent = fmt(vol16, 0);
+        $('res_ust_rate16').textContent = fmt(rate16, 0);
+        $('res_ust_ibw').textContent = fmt(ibw, 1);
+        $('res_ust_diuresi').textContent = fmt(diuresi, 1);
+      }
+
+      ['ust_peso', 'ust_tbsa', 'ust_altezza'].forEach((id) => $(id).addEventListener('input', calcUstioni));
+
+      // =========================================================================
+      // 6. CALCOLI SCHEDA 5: CLCREA
+      // =========================================================================
+      function calcClCrea() {
+        const creaP = val('cl_crea_p');
+        const creaUGl = val('cl_crea_u_gl');
+        const volU = val('cl_vol_u');
+
+        const creaUMgDl = creaUGl * 100;
+        const clCrea = creaP > 0 ? ((creaUMgDl * volU) / creaP) / 1440 : 0;
+
+        $('res_cl_crea_u_mgdl').textContent = fmt(creaUMgDl, 1);
+        $('res_cl_crea').textContent = fmt(clCrea, 1);
+
+        // BUN / Creatinina Ratio
+        const urea = val('bun_urea');
+        const crea = val('bun_crea');
+        const bun = urea / 2.1428;
+        const ratio = crea > 0 ? bun / crea : 0;
+
+        $('res_bun_val').textContent = fmt(bun, 1);
+        $('res_bun_ratio').textContent = fmt(ratio, 1);
+
+        const bunBadge = $('bun_badge');
+        if (ratio > 20) {
+          bunBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+          bunBadge.textContent = '> 20 (Pre-renale / Catab.)';
+        } else if (ratio >= 10) {
+          bunBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+          bunBadge.textContent = '10–20 (Normale)';
+        } else {
+          bunBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300';
+          bunBadge.textContent = '< 10 (Parenchimale)';
+        }
+
+        // Convertitori SI
+        $('res_si_urea_mgdl').textContent = fmt(6.006 * val('si_urea_mmol'), 1);
+        $('res_si_crea_mgdl').textContent = fmt(val('si_crea_umol') / 88, 2);
+      }
+
+      ['cl_crea_p', 'cl_crea_u_gl', 'cl_vol_u', 'bun_urea', 'bun_crea', 'si_urea_mmol', 'si_crea_umol'].forEach((id) => {
+        $(id).addEventListener('input', calcClCrea);
+      });
+
+      // =========================================================================
+      // 7. CALCOLI SCHEDA 6: OPPIOIDI (MATRICE MORFINA)
+      // =========================================================================
+      const OPIOID_MATRIX = {
+        Orale:         { Orale: 1,   IM: 0.2,  SC: 0.15, EV: 0.15, Peridurale: 0.02, Subaracnoidea: 0.005 },
+        IM:            { Orale: 5,   IM: 1,    SC: 1.3,  EV: 1.3,  Peridurale: 0.1,  Subaracnoidea: 0.025 },
+        SC:            { Orale: 6.6, IM: 0.75, SC: 1,    EV: 1,    Peridurale: 0.13, Subaracnoidea: 0.03 },
+        EV:            { Orale: 6.6, IM: 0.75, SC: 1,    EV: 1,    Peridurale: 0.13, Subaracnoidea: 0.03 },
+        Peridurale:    { Orale: 50,  IM: 10,   SC: 7.5,  EV: 7.5,  Peridurale: 1,    Subaracnoidea: 0.25 },
+        Subaracnoidea: { Orale: 200, IM: 40,   SC: 30,   EV: 30,   Peridurale: 4,    Subaracnoidea: 1 }
+      };
+
+      document.querySelectorAll('.opioid-route-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.opioid-route-btn').forEach((b) => b.classList.remove('active-preset'));
+          btn.classList.add('active-preset');
+          state.opioidRoute = btn.dataset.route;
+          $('opioid_current_label').textContent = state.opioidRoute;
+          calcOppioidi();
+        });
+      });
+
+      function calcOppioidi() {
+        const dose = val('opioid_dose');
+        const factors = OPIOID_MATRIX[state.opioidRoute];
+        const routes = ['Orale', 'IM', 'SC', 'EV', 'Peridurale', 'Subaracnoidea'];
+
+        $('opioid_results_grid').innerHTML = routes.map((r) => {
+          const eqDose = dose * factors[r];
+          const isCurrent = r === state.opioidRoute;
+          const cardStyle = isCurrent
+            ? 'bg-purple-50 dark:bg-purple-950/60 border-purple-300 dark:border-purple-700'
+            : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700';
+          const numStyle = isCurrent
+            ? 'text-purple-700 dark:text-purple-300'
+            : 'text-slate-900 dark:text-white';
+          // Formatta con più decimali se la dose è molto piccola (es. subaracnoidea)
+          const formattedDose = eqDose < 1 ? fmt(eqDose, 3) : (eqDose < 10 ? fmt(eqDose, 2) : fmt(eqDose, 1));
+
+          return `
+            <div class="p-3 rounded-xl border ${cardStyle}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-300">${r}</span>
+                <span class="text-[10px] font-mono text-slate-400">×${factors[r]}</span>
+              </div>
+              <div class="font-mono text-lg font-extrabold ${numStyle} mt-1">
+                ${formattedDose} <span class="text-[10px] font-sans font-normal text-slate-500">mg</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      $('opioid_dose').addEventListener('input', calcOppioidi);
+
+      // =========================================================================
+      // 8. CALCOLI SCHEDA 7: NUTRIZIONE
+      // =========================================================================
+      document.querySelectorAll('.nut-sex-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nut-sex-btn').forEach((b) => b.classList.remove('active-preset'));
+          btn.classList.add('active-preset');
+          state.nutSex = btn.dataset.nutSex;
+          calcNutrizione();
+        });
+      });
+
+      function calcNutrizione() {
+        const alt = val('nut_altezza');
+        const ibw = state.nutSex === 'M'
+          ? ((alt - 152) / 2.5) * 2.3 + 50
+          : ((alt - 152) / 2.5) * 2.3 + 45.5;
+        $('res_nut_ibw').textContent = fmt(ibw, 1);
+
+        const ureaU = val('nut_urea_u');
+        const perdite = val('nut_perdite');
+        const prot = val('nut_prot');
+
+        // Bilancio Azoto (g) = (Proteine / 6.25) - ((Urea_24h / 6.25) + Perdita_feci_cute)
+        const nb = (prot / 6.25) - ((ureaU / 6.25) + perdite);
+        const sign = nb > 0 ? '+' : '';
+        $('res_nut_nb').textContent = `${sign}${fmt(nb, 2)}`;
+
+        const badge = $('nut_nb_badge');
+        if (nb >= 0) {
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+          badge.textContent = 'Positivo (Anabolico)';
+        } else {
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+          badge.textContent = 'Negativo (Catabolico)';
+        }
+      }
+
+      ['nut_altezza', 'nut_urea_u', 'nut_perdite', 'nut_prot'].forEach((id) => $(id).addEventListener('input', calcNutrizione));
+
+      // =========================================================================
+      // 9. RESET & COPIA RIEPILOGO PER CARTELLA CLINICA
+      // =========================================================================
+      function resetAll() {
+        // Sodio
+        state.tbwFactor = 0.6;
+        document.querySelectorAll('.tbw-preset-btn').forEach((b, i) => b.classList.toggle('active-preset', i === 0));
+        $('na_peso').value = 120;
+        $('na_tbw').value = 72;
+        $('na_attuale').value = 154;
+        $('na_target').value = 145;
+        document.querySelectorAll('.na-sol-btn').forEach((b, i) => b.classList.toggle('active-preset', i === 0));
+        $('na_soluzione').value = 0;
+        $('na_glic_na').value = 154;
+        $('na_glic_glu').value = 400;
+        $('nacl_g_in').value = 0.5;
+        $('nacl_meq_in').value = 154;
+
+        // Ventilazione
+        state.ventSex = 'M';
+        document.querySelectorAll('.vent-sex-btn').forEach((b, i) => b.classList.toggle('active-preset', i === 0));
+        $('vent_ppicco').value = 30;
+        $('vent_pplat').value = 25;
+        $('vent_peepe').value = 5;
+        $('vent_peepi').value = 0;
+        $('vent_pesof').value = '';
+        $('vent_vt').value = 0.42;
+        $('vent_altezza').value = 180;
+        $('vent_eta').value = 80;
+        $('vent_fio2').value = 21;
+        $('vent_pao2').value = 63;
+        $('vent_pco2').value = 58;
+        $('vent_etco2').value = 33;
+        $('conv_mmhg').value = 10;
+        $('conv_cmh2o').value = 13.6;
+
+        // Emodinamica
+        $('emo_alt').value = 170;
+        $('emo_peso').value = 77;
+        $('emo_eta').value = 48;
+        $('emo_map').value = 103;
+        $('emo_pvc').value = 2;
+        $('emo_co').value = 4.3;
+        $('emo_wedge').value = 3;
+        $('emo_ci').value = 3.3;
+        $('emo_ci_auto').checked = false;
+        $('emo_pao2').value = 26;
+        $('emo_paco2').value = 26;
+        $('emo_pvo2').value = 30;
+        $('emo_pvco2').value = 30;
+        $('emo_sao2').value = 97.3;
+        $('emo_svo2').value = 72.1;
+        $('emo_spo2').value = 100;
+        $('emo_hb').value = 10.1;
+        $('fc_svv_in').value = 30;
+        $('fc_svv_fin').value = 10;
+        $('fc_ppv_in').value = 30;
+        $('fc_ppv_fin').value = 10;
+        $('eco_map').value = 80;
+        $('eco_cvp').value = 15;
+        $('eco_co').value = 3.6;
+
+        // Ustioni
+        state.ustSex = 'M';
+        document.querySelectorAll('.ust-sex-btn').forEach((b, i) => b.classList.toggle('active-preset', i === 0));
+        $('ust_peso').value = 80;
+        $('ust_tbsa').value = 40;
+        $('ust_altezza').value = 180;
+
+        // ClCrea
+        $('cl_crea_p').value = 0.89;
+        $('cl_crea_u_gl').value = 0.65;
+        $('cl_vol_u').value = 1930;
+        $('bun_urea').value = 132;
+        $('bun_crea').value = 1.39;
+        $('si_urea_mmol').value = 22;
+        $('si_crea_umol').value = 79;
+
+        // Oppioidi
+        state.opioidRoute = 'Orale';
+        document.querySelectorAll('.opioid-route-btn').forEach((b, i) => b.classList.toggle('active-preset', i === 0));
+        $('opioid_current_label').textContent = 'Orale';
+        $('opioid_dose').value = 20;
+
+        // Nutrizione
+        state.nutSex = 'M';
+        document.querySelectorAll('.nut-sex-btn').forEach((b, i) => b.classList.toggle('active-preset', i === 0));
+        $('nut_altezza').value = 170;
+        $('nut_urea_u').value = 13.6;
+        $('nut_perdite').value = 4;
+        $('nut_prot').value = 54.4;
+
+        recalcAll();
+        showToast('Valori riportati ai default');
+      }
+
+      $('btnReset').addEventListener('click', resetAll);
+
+      function buildClinicalSummary() {
+        const now = new Date().toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' });
+        switch (state.activeTab) {
+          case 'sodio':
+            return `[ICU Calc Pro - Sodio | ${now}]\n` +
+              `• Peso: ${val('na_peso')} kg | TBW: ${val('na_tbw')} L\n` +
+              `• Na+ attuale: ${val('na_attuale')} mEq/L -> Target: ${val('na_target')} mEq/L (Soluzione: ${val('na_soluzione')} mEq/L)\n` +
+              `• Deficit idrico: ${$('res_na_deficit').textContent} L | ΔNa/1L: ${$('res_na_delta1l').textContent} mEq/L\n` +
+              `• Velocità consigliata (calo 0.5 mEq/L/h): ${$('res_na_rate').textContent} ml/h\n` +
+              `• Na+ corretto per glicemia (${val('na_glic_glu')} mg/dl): ${$('res_na_corretto').textContent} mmol/L`;
+
+          case 'ventilazione':
+            return `[ICU Calc Pro - Ventilazione | ${now}]\n` +
+              `• Ppicco: ${val('vent_ppicco')} | Pplat: ${val('vent_pplat')} | PEEPtot: ${$('res_vent_peeptot').textContent} cmH2O\n` +
+              `• Driving Pressure (ΔP): ${$('res_vent_dp').textContent} cmH2O | P Resistiva: ${$('res_vent_pres').textContent} cmH2O\n` +
+              `• IBW (${state.ventSex}): ${$('res_vent_ibw').textContent} kg | Vt target (6 ml/kg): ${$('res_vent_vt_ml').textContent} ml (${$('res_vent_vt_l').textContent} L)\n` +
+              `• P/F: ${$('res_vent_pf').textContent} mmHg | PAO2: ${$('res_vent_pao2_alv').textContent} | Grad A-a: ${$('res_vent_grad_aa').textContent} mmHg\n` +
+              `• Spazio morto (Enghoff/Bohr): ${$('res_vent_vd_vol').textContent} ml (Vd/Vt: ${$('res_vent_vd_pct').textContent}%)`;
+
+          case 'emodinamica':
+            return `[ICU Calc Pro - Emodinamica | ${now}]\n` +
+              `• BSA: ${$('res_emo_bsa').textContent} m² | MAP: ${val('emo_map')} | PVC: ${val('emo_pvc')} | CO: ${val('emo_co')} L/min | CI: ${val('emo_ci')}\n` +
+              `• SVR / SVRI: ${$('emo_results_grid').children[0].querySelector('.font-mono').innerText.trim()} / ${$('emo_results_grid').children[1].querySelector('.font-mono').innerText.trim()}\n` +
+              `• PVR / PVRI: ${$('emo_results_grid').children[2].querySelector('.font-mono').innerText.trim()} / ${$('emo_results_grid').children[3].querySelector('.font-mono').innerText.trim()}\n` +
+              `• DO2: ${$('emo_results_grid').children[7].querySelector('.font-mono').innerText.trim()} | VO2: ${$('emo_results_grid').children[8].querySelector('.font-mono').innerText.trim()} | O2ER: ${$('emo_results_grid').children[9].querySelector('.font-mono').innerText.trim()}\n` +
+              `• ΔCO2/ΔO2: ${$('emo_results_grid').children[12].querySelector('.font-mono').innerText.trim()} | Pmsf: ${$('emo_results_grid').children[13].querySelector('.font-mono').innerText.trim()}`;
+
+          case 'ustioni':
+            return `[ICU Calc Pro - Ustioni (Brooke Modificata) | ${now}]\n` +
+              `• Peso: ${val('ust_peso')} kg | TBSA: ${val('ust_tbsa')}% | IBW (${state.ustSex}): ${$('res_ust_ibw').textContent} kg\n` +
+              `• Totale 24h: ${$('res_ust_tot24').textContent} ml\n` +
+              `• Prime 8h: ${$('res_ust_vol8').textContent} ml (${$('res_ust_rate8').textContent} ml/h)\n` +
+              `• Restanti 16h: ${$('res_ust_vol16').textContent} ml (${$('res_ust_rate16').textContent} ml/h)\n` +
+              `• Target Diuresi oraria: ${$('res_ust_diuresi').textContent} ml/h`;
+
+          case 'clcrea':
+            return `[ICU Calc Pro - Funzione Renale | ${now}]\n` +
+              `• Clearance Creatinina 24h: ${$('res_cl_crea').textContent} ml/min (CreaP ${val('cl_crea_p')} mg/dl, CreaU ${$('res_cl_crea_u_mgdl').textContent} mg/dl, Vol ${val('cl_vol_u')} ml)\n` +
+              `• BUN: ${$('res_bun_val').textContent} mg/dl | Rapporto BUN/Creatinina: ${$('res_bun_ratio').textContent}`;
+
+          case 'oppioidi': {
+            const dose = val('opioid_dose');
+            const f = OPIOID_MATRIX[state.opioidRoute];
+            return `[ICU Calc Pro - Equianalgesia Morfina | ${now}]\n` +
+              `• Terapia attuale: Morfina ${state.opioidRoute} ${dose} mg/die\n` +
+              `• Dosi equivalenti/die -> Orale: ${fmt(dose * f.Orale, 2)} mg | IM: ${fmt(dose * f.IM, 2)} mg | SC: ${fmt(dose * f.SC, 2)} mg | EV: ${fmt(dose * f.EV, 2)} mg | Peridurale: ${fmt(dose * f.Peridurale, 2)} mg | Subaracnoidea: ${fmt(dose * f.Subaracnoidea, 3)} mg\n` +
+              `• Nota: valutare riduzione 25-50% per tolleranza crociata.`;
+          }
+
+          case 'nutrizione':
+            return `[ICU Calc Pro - Nutrizione & Bilancio Azotato | ${now}]\n` +
+              `• IBW (${state.nutSex}, ${val('nut_altezza')} cm): ${$('res_nut_ibw').textContent} kg\n` +
+              `• Apporto proteico: ${val('nut_prot')} g/24h | Urea urinaria 24h: ${val('nut_urea_u')} g/24h | Perdite feci/cute: ${val('nut_perdite')} g/24h\n` +
+              `• Bilancio Azotato Netto: ${$('res_nut_nb').textContent} g N/die`;
+
+          default:
+            return '';
+        }
+      }
+
+      $('btnCopySummary').addEventListener('click', () => {
+        const text = buildClinicalSummary();
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Riepilogo copiato per cartella clinica!');
+        } catch (err) {
+          showToast('Impossibile copiare automaticamente');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      function recalcAll() {
+        calcSodio();
+        calcVentilazione();
+        calcEmodinamica();
+        calcUstioni();
+        calcClCrea();
+        calcOppioidi();
+        calcNutrizione();
+      }
+
+      // Inizializzazione al caricamento
+      recalcAll();
+    })();
+  </script>
+</body>
+</html>
